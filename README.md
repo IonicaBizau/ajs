@@ -28,6 +28,7 @@
 
 ## :globe_with_meridians: Browser usage
 
+
 The `dist/ajs.js` (or `dist/ajs.min.js`) file is a standalone build which works in browsers, exposing the `ajs` global (bundlers use the browser version automatically, via the `browser` field of `package.json`). Try the [online demo](https://ionicabizau.github.io/ajs/).
 
 ```html
@@ -42,6 +43,7 @@ ajs.render("<h1><%= title %></h1><% include('list', { items }) %>", {
 });
 </script>
 ```
+
 
 The file system functions (`renderFile`, `compileFile`...) and the middleware are not available in browsers. Since the templates are compiled to JavaScript functions at runtime, the page Content Security Policy has to allow `unsafe-eval`.
 
@@ -63,7 +65,7 @@ Then, run `ajs --help` to see what the CLI tool can do.
 $ ajs --help
 Usage: ajs [options]
 
-Asynchronous templating in Node.js
+Asynchronous templating in Node.js and browsers
 
 Options:
   -l, --locals <locals>  The template data as JSON.

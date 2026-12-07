@@ -150,9 +150,58 @@ Compiles a template file, using the cache if possible.
 #### Return
 - **Promise\<Function>** The template function.
 
+### `include(parent, request, fromModules)` <sup><small><kbd>function</kbd></small></sup>
+
+Returns the compiled template included by the parent template. It's looked up in the `templates` option first, then in the file system.
+
+#### Params
+- **Function** `parent`: The parent template.
+- **String** `request`: The included template path.
+- **Boolean** `fromModules`: Whether to resolve the path like `require` does.
+
+#### Return
+- **Function** The template.
+
 ### `clearCache()` <sup><small><kbd>function</kbd></small></sup>
 
 Clears the compiled templates cache.
+
+### `compile(source, options)` <sup><small><kbd>function</kbd></small></sup>
+
+Compiles the template source.
+
+#### Params
+- **String** `source`: The template source.
+- **Object** `options`: The compile options (see the `ajs.compile` docs).
+
+#### Return
+- **Function** The template function: `template(locals, [callback])`.
+
+### `include(parent, request)` <sup><small><kbd>function</kbd></small></sup>
+
+Returns the compiled template included by the parent template, looking it up in the `templates` option (an object mapping the names to template sources or compiled templates).
+
+#### Params
+- **Function** `parent`: The parent template.
+- **String** `request`: The included template name.
+
+#### Return
+- **Function|null** The template or `null` if it was not found.
+
+### `clearCache()` <sup><small><kbd>function</kbd></small></sup>
+
+Clears the compiled templates cache.
+
+### `notFound(request, filename)` <sup><small><kbd>function</kbd></small></sup>
+
+Creates the error thrown when an included template cannot be found.
+
+#### Params
+- **String** `request`: The included template name.
+- **String** `filename`: The resolved path (if any).
+
+#### Return
+- **Error** The error.
 
 ### `generate(tokens)` <sup><small><kbd>function</kbd></small></sup>
 
@@ -171,8 +220,10 @@ Finds the inline functions passed as arguments to function calls and wraps them 
 `getPosts(posts => { ... })` becomes:
 
 ```js
-__ajs.call((__ajs_f0) => getPosts(__ajs.cb(posts => { ... }, __ajs_f0)))
+__ajs.call((__ajs_f0) => getPosts(__ajs.cb((__ajs) => posts => { ... }, __ajs_f0)))
 ```
+
+The callback receives its own `__ajs` (bound to its output slot), so the output goes to the right place even where the runtime cannot track the async context (e.g. after `await`s in browsers).
 
 `__ajs.call` lets the runtime know when the call returned (and if it returned a promise, when it settled), so callbacks which are never called (e.g. the `.catch` handler of a resolved promise) do not block the rendering.
 
@@ -271,6 +322,24 @@ Rewrites the stack frames pointing to compiled templates so they point to the te
 #### Return
 - **Error** The annotated error.
 
+### `runScript(code, filename)` <sup><small><kbd>function</kbd></small></sup>
+
+Evaluates the code in the global context.
+
+#### Params
+- **String** `code`: The code to run.
+- **String** `filename`: The script name (shown in the stack traces).
+
+#### Return
+- **\*** The result.
+
+### `createStorage()` <sup><small><kbd>function</kbd></small></sup>
+
+Creates a storage which keeps its value across callbacks, timers and `await`s.
+
+#### Return
+- **AsyncLocalStorage** The storage.
+
 ### `createScope(target)` <sup><small><kbd>function</kbd></small></sup>
 
 Creates the `with` scope of the template. Unknown variables resolve to `undefined` (so `<%= missing %>` renders nothing) and assignments to undeclared variables stay in the template instead of leaking to `global`. Globals (`JSON`, `Math`, `console`...) and the template helpers work as usual.
@@ -310,13 +379,24 @@ Runs a template (and its includes) and streams the output.
 #### Params
 - **Object** `options`: The template options.
 
-### `wrapCallback(fn, frame)` <sup><small><kbd>function</kbd></small></sup>
+### `api(slot)` <sup><small><kbd>function</kbd></small></sup>
+
+Creates the runtime API (`__ajs`) used by the code writing in the given slot.
+
+#### Params
+- **Slot** `slot`: The output slot.
+
+#### Return
+- **Object** The runtime API.
+
+### `wrapCallback(factory, frame, parentSlot)` <sup><small><kbd>function</kbd></small></sup>
 
 Wraps a callback so its output is written in its own slot.
 
 #### Params
-- **Function** `fn`: The callback.
+- **Function** `factory`: A function receiving the runtime API of the callback and returning the callback.
 - **Array** `frame`: The frame of the call (if any) receiving the callback.
+- **Slot** `parentSlot`: The slot of the code creating the callback.
 
 #### Return
 - **Function** The wrapped callback.
