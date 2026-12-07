@@ -1,9 +1,11 @@
 {
   "scripts": {
-    "test": "node test/index.js"
+    "test": "node test/index.js",
+    "prepublishOnly": "npm run build",
+    "build": "esbuild lib/browser.js --bundle --platform=browser --format=iife --global-name=ajs --outfile=dist/ajs.js && esbuild lib/browser.js --bundle --platform=browser --format=iife --global-name=ajs --minify --outfile=dist/ajs.min.js"
   },
   "name": "ajs",
-  "description": "Asynchronous templating in Node.js",
+  "description": "Asynchronous templating in Node.js and browsers",
   "keywords": [
     "ajs",
     "ejs",
@@ -17,6 +19,13 @@
     "Evan Owen <kainosnoema@gmail.com>"
   ],
   "main": "./lib/index.js",
+  "browser": {
+    "./lib/index.js": "./lib/browser.js",
+    "./lib/platform.js": "./lib/platform.browser.js",
+    "./lib/template.js": "./lib/template-core.js"
+  },
+  "unpkg": "./dist/ajs.min.js",
+  "jsdelivr": "./dist/ajs.min.js",
   "dependencies": {
     "acorn": "^8.15.0",
     "tilda": "^4.3.1"
@@ -29,6 +38,7 @@
     "ajs": "./bin/cli.js"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "fs-file-tree": "^1.0.0",
     "iterate-object": "^1.3.2",
     "read-utf8": "^1.2.3",
@@ -52,8 +62,24 @@
           "Includes (with custom locals)",
           "Errors pointing to the template file and line",
           "Static caching of templates",
-          "Works with [Express](http://expressjs.com) and Connect"
+          "Works with [Express](http://expressjs.com) and Connect",
+          "Works in browsers too"
         ]
+      },
+      {
+        "h2": ":globe_with_meridians: Browser usage"
+      },
+      {
+        "p": "The `dist/ajs.js` (or `dist/ajs.min.js`) file is a standalone build which works in browsers, exposing the `ajs` global (bundlers use the browser version automatically, via the `browser` field of `package.json`). Try the [online demo](https://ionicabizau.github.io/ajs/)."
+      },
+      {
+        "code": {
+          "language": "html",
+          "content": "<script src=\"https://cdn.jsdelivr.net/npm/ajs/dist/ajs.min.js\"></script>\n<script>\najs.render(\"<h1><%= title %></h1><% include('list', { items }) %>\", {\n    locals: { title: \"Fruits\", items: [\"Apple\", \"Pear\"] },\n    // In browsers, the included templates are taken from the `templates` option\n    templates: { list: \"<ul><% items.forEach(item => { %><li><%= item %></li><% }) %></ul>\" }\n}).then(html => {\n    document.body.innerHTML = html;\n});\n</script>"
+        }
+      },
+      {
+        "p": "The file system functions (`renderFile`, `compileFile`...) and the middleware are not available in browsers. Since the templates are compiled to JavaScript functions at runtime, the page Content Security Policy has to allow `unsafe-eval`."
       }
     ],
     "thanks": {

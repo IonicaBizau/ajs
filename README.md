@@ -8,7 +8,7 @@
 
 <a href="https://www.buymeacoffee.com/H96WwChMy" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/yellow_img.png" alt="Buy Me A Coffee"></a>
 
-> Asynchronous templating in Node.js
+> Asynchronous templating in Node.js and browsers
 
 ## Features
 
@@ -24,6 +24,26 @@
  - Errors pointing to the template file and line
  - Static caching of templates
  - Works with [Express](http://expressjs.com) and Connect
+ - Works in browsers too
+
+## :globe_with_meridians: Browser usage
+
+The `dist/ajs.js` (or `dist/ajs.min.js`) file is a standalone build which works in browsers, exposing the `ajs` global (bundlers use the browser version automatically, via the `browser` field of `package.json`). Try the [online demo](https://ionicabizau.github.io/ajs/).
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/ajs/dist/ajs.min.js"></script>
+<script>
+ajs.render("<h1><%= title %></h1><% include('list', { items }) %>", {
+    locals: { title: "Fruits", items: ["Apple", "Pear"] },
+    // In browsers, the included templates are taken from the `templates` option
+    templates: { list: "<ul><% items.forEach(item => { %><li><%= item %></li><% }) %></ul>" }
+}).then(html => {
+    document.body.innerHTML = html;
+});
+</script>
+```
+
+The file system functions (`renderFile`, `compileFile`...) and the middleware are not available in browsers. Since the templates are compiled to JavaScript functions at runtime, the page Content Security Policy has to allow `unsafe-eval`.
 
 ## :cloud: Installation
 

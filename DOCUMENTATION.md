@@ -47,6 +47,7 @@ The template function can be called with the locals and an optional callback: `t
  - `closeDelimiter` (String): The close delimiter character (default: `>`).
  - `syncCalls` (Array): Extra names of functions/methods which call their inline callbacks synchronously, if at all (like `forEach` and `map` do).
  - `cache` (Boolean): Whether to cache the compiled files (default: `true`).
+ - `templates` (Object): Templates which can be included, by name (their sources or compiled templates). They are looked up before the files (in browsers, this is the only way to include templates).
 
 #### Return
 - **Function** The template function.
