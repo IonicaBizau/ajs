@@ -1,0 +1,11 @@
+<% getCategories(categories => { -%>
+<%   categories.forEach(category => { -%>
+<h2><%= category %></h2>
+<%     getItems(category, items => { -%>
+<%       items.forEach(item => { -%>
+ - <%= item %>
+<%       }) -%>
+<%     }) -%>
+<%   }) -%>
+<% }) -%>
+done

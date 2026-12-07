@@ -4,7 +4,6 @@
 
 const fs = require("fs")
     , path = require("path")
-    , util = require("util")
     , ajs = require("..")
     , Tilda = require("tilda")
     ;
@@ -13,11 +12,11 @@ new Tilda(`${__dirname}/../package.json`, {
     options: [
         {
             opts: ["tree", "t"]
-          , desc: "Output the abstract syntax tree"
+          , desc: "Output the template tokens"
         }
       , {
             opts: ["source", "s"]
-          , desc: "Output the raw VM source"
+          , desc: "Output the compiled JavaScript source"
         }
       , {
             name: "locals"
@@ -27,40 +26,53 @@ new Tilda(`${__dirname}/../package.json`, {
     ]
   , examples: [
         "ajs template.ajs"
+      , "ajs -l '{\"title\": \"Hello\"}' template.ajs"
       , "ajs -t template.ajs"
       , "ajs -s template.ajs"
     ]
 }).main(app => {
 
-    let filename = app.argv[0];
+    // The parser treats the argument following a flag (`-t file.ajs`)
+    // as the flag value, so find the template path manually.
+    const positional = [];
+    for (let i = 0; i < app.argv.length; ++i) {
+        const arg = app.argv[i];
+        if (arg === "-l" || arg === "--locals") { i++; continue; }
+        if (arg.startsWith("-")) { continue; }
+        positional.push(arg);
+    }
 
+    const filename = positional[0];
     if (!filename) {
         return app.exit(new Error("Please provide a template path."));
     }
 
-    debugger
     let locals = {};
     try {
-        locals = JSON.parse(app.options.locals.value);
+        locals = JSON.parse(app.options.locals.value || "{}");
     } catch (e) {
-        return app.exit(e);
+        return app.exit(new Error(`Invalid JSON locals: ${e.message}`));
     }
 
-    ajs._load(filename, {}, function(err, template) {
-        if(err) return console.error(err.stack);
+    const fullPath = path.resolve(filename);
 
-        if(app.options.tree.value)
-            return console.log(util.inspect(template.toString(), false, 100)  + "\n");
-        else if(app.options.source.value)
-            return console.log(template.toString()  + "\n");
+    if (app.options.tree.value) {
+        return console.log(JSON.stringify(ajs.tokenize(fs.readFileSync(fullPath, "utf8")), null, 2));
+    }
 
-        template(locals).on("data", function(data) {
-            console.log(data);
-        }).on("error", function(err) {
-            console.error();
+    ajs.compileFile(fullPath).then(template => {
+        if (app.options.source.value) {
+            return console.log(template.source);
+        }
+
+        template(locals).on("data", data => {
+            process.stdout.write(data);
+        }).on("error", err => {
             console.error(err.stack);
-        }).on("end", function() {
-            console.log();
+            process.exitCode = 1;
         });
+    }, err => {
+        console.error(err.stack);
+        process.exitCode = 1;
     });
 });

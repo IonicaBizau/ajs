@@ -1,0 +1,10 @@
+<% const { name, tags = [], ...rest } = user -%>
+<% const greet = who => `Hello, ${who}!` -%>
+<%= greet(name) %>
+<% for (const [i, tag] of tags.entries()) { -%>
+<%= i + 1 %>. <%= tag?.toUpperCase() ?? "?" %>
+<% } -%>
+<%= Object.keys(rest).join(", ") %>
+<% class Counter { #n = 0; inc() { return ++this.#n; } } -%>
+<% const c = new Counter(); c.inc() -%>
+<%= c.inc() %>

@@ -13,15 +13,17 @@
 ## Features
 
 
- - Control flow with `<% %>`
+ - Control flow with `<% %>`, using any modern JavaScript (arrow functions, `async`/`await`, classes, destructuring, optional chaining etc.)
  - Escaped output with `<%= %>` (escape function configurable)
  - Unescaped raw output with `<%- %>`
- - Newline-trim mode ('newline slurping') with `-%>` ending tag
+ - Comments with `<%# %>` and literal `<%` with `<%%`
+ - Newline-trim mode ('newline slurping') with `-%>` ending tag and whitespace slurping with `<%_ _%>`
+ - Asynchronous callbacks, promises and `await` anywhere in the template: the output is streamed in the template order, as soon as it is available
  - Custom delimiters (e.g., use `<? ?>` instead of `<% %>`)
- - Includes
- - Static caching of intermediate JavaScript
+ - Includes (with custom locals)
+ - Errors pointing to the template file and line
  - Static caching of templates
- - Complies with the [Express](http://expressjs.com) view system
+ - Works with [Express](http://expressjs.com) and Connect
 
 ## :cloud: Installation
 
@@ -45,13 +47,14 @@ Asynchronous templating in Node.js
 
 Options:
   -l, --locals <locals>  The template data as JSON.
-  -s, --source           Output the raw VM source
-  -t, --tree             Output the abstract syntax tree
+  -s, --source           Output the compiled JavaScript source
+  -t, --tree             Output the template tokens
   -h, --help             Displays this help.
   -v, --version          Displays version information.
 
 Examples:
   $ ajs template.ajs
+  $ ajs -l '{"title": "Hello"}' template.ajs
   $ ajs -t template.ajs
   $ ajs -s template.ajs
 
@@ -65,10 +68,11 @@ Here is an example of how to use this package as a library. To install it locall
 ```js
 const ajs = require("ajs");
 
+// Callback style
 ajs.render(
-`<% fruits.forEach(function (c) { -%>
+`<% fruits.forEach(c => { -%>
 <%= c %>s are great
-<% }) %>`, {
+<% }) -%>`, {
     locals: {
         fruits: ["Apple", "Pear", "Orange"]
     }
@@ -80,15 +84,16 @@ ajs.render(
     // Oranges are great
 });
 
-// Do some async stuff
+// Do some async stuff: the output of the callbacks is placed where
+// the callbacks are in the template, no matter when they are called.
 ajs.render(
-`<% fetchData(function (err, msg) {
-   if (err) { %>
-     Error: <%= err.message %>
-   <% } else {
-    <%= msg %>
-   <% } %>
-<% }) %>`, {
+`<% fetchData((err, msg) => { -%>
+<%   if (err) { -%>
+Error: <%= err.message %>
+<%   } else { -%>
+<%= msg %>
+<%   } -%>
+<% }) -%>`, {
     locals: {
         fetchData: cb => setTimeout(
             () => cb(null, "Hey there!")
@@ -100,6 +105,20 @@ ajs.render(
     // =>
     // Hey there!
 });
+
+// Promises and `await` are supported too. The result can be awaited.
+(async () => {
+    const html = await ajs.render(
+`<% const user = await getUser() -%>
+<h1>Hello, <%= user.name %>!</h1>`, {
+        locals: {
+            getUser: async () => ({ name: "Alice" })
+        }
+    });
+
+    console.log(html);
+    // => <h1>Hello, Alice!</h1>
+})();
 ```
 
 ## :memo: Documentation

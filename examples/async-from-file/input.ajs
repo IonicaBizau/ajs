@@ -1,8 +1,8 @@
-<%
-    getFruits(function (fruits) {
-        fruits.forEach(function (c) { -%>
+<% getFruits(fruits => { -%>
+<%   fruits.forEach(c => { -%>
  - <%= c -%>s are great
-<%
-        });
-    });
-%>
+<%   }) -%>
+<% }) -%>
+<% for (const v of await getVegetables()) { -%>
+ - <%= v %>s are healthy
+<% } -%>

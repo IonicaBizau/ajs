@@ -1,0 +1,12 @@
+<% const user = await getUser() -%>
+<p><%= user.name %></p>
+<% getFriends(user, async friends => { -%>
+<%   for (const friend of friends) { -%>
+<li><%= friend %>: <%= await getStatus(friend) %></li>
+<%   } -%>
+<% }) -%>
+<% fetchCount().then(count => { -%>
+<p><%= count %> visits</p>
+<% }).catch(err => { -%>
+<p>Error: <%= err.message %></p>
+<% }) -%>

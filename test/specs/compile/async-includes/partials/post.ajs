@@ -1,0 +1,2 @@
+<% const comments = await countComments(post.id) -%>
+<article><%= post.title %> (<%= comments %> comments)</article>

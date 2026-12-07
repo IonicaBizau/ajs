@@ -1,6 +1,8 @@
-const ajs = require('../..');
+"use strict";
 
-ajs.renderFile("input.ajs", {
+const ajs = require("../..");
+
+ajs.renderFile(`${__dirname}/input.ajs`, {
     fruits: ["Apple", "Pear", "Orange"]
 }, (err, data) => {
     console.log(err || data);

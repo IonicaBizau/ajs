@@ -18,10 +18,7 @@
   ],
   "main": "./lib/index.js",
   "dependencies": {
-    "idy": "^1.2.3",
-    "is-there": "^4.3.3",
-    "read-utf8": "^1.2.3",
-    "stream-data": "^1.0.0",
+    "acorn": "^8.15.0",
     "tilda": "^4.3.1"
   },
   "repository": {
@@ -32,10 +29,8 @@
     "ajs": "./bin/cli.js"
   },
   "devDependencies": {
-    "ejs": "^2.4.2",
     "fs-file-tree": "^1.0.0",
     "iterate-object": "^1.3.2",
-    "r-json": "^1.2.3",
     "read-utf8": "^1.2.3",
     "tester": "^1.3.4"
   },
@@ -47,15 +42,17 @@
       },
       {
         "ul": [
-          "Control flow with `<% %>`",
+          "Control flow with `<% %>`, using any modern JavaScript (arrow functions, `async`/`await`, classes, destructuring, optional chaining etc.)",
           "Escaped output with `<%= %>` (escape function configurable)",
           "Unescaped raw output with `<%- %>`",
-          "Newline-trim mode ('newline slurping') with `-%>` ending tag",
+          "Comments with `<%# %>` and literal `<%` with `<%%`",
+          "Newline-trim mode ('newline slurping') with `-%>` ending tag and whitespace slurping with `<%_ _%>`",
+          "Asynchronous callbacks, promises and `await` anywhere in the template: the output is streamed in the template order, as soon as it is available",
           "Custom delimiters (e.g., use `<? ?>` instead of `<% %>`)",
-          "Includes",
-          "Static caching of intermediate JavaScript",
+          "Includes (with custom locals)",
+          "Errors pointing to the template file and line",
           "Static caching of templates",
-          "Complies with the [Express](http://expressjs.com) view system"
+          "Works with [Express](http://expressjs.com) and Connect"
         ]
       }
     ],
@@ -88,5 +85,8 @@
     "bloggify.js",
     "bloggify.json",
     "bloggify/"
-  ]
+  ],
+  "engines": {
+    "node": ">=16"
+  }
 }

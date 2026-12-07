@@ -2,10 +2,11 @@
 
 const ajs = require("..");
 
+// Callback style
 ajs.render(
-`<% fruits.forEach(function (c) { -%>
+`<% fruits.forEach(c => { -%>
 <%= c %>s are great
-<% }) %>`, {
+<% }) -%>`, {
     locals: {
         fruits: ["Apple", "Pear", "Orange"]
     }
@@ -17,15 +18,16 @@ ajs.render(
     // Oranges are great
 });
 
-// Do some async stuff
+// Do some async stuff: the output of the callbacks is placed where
+// the callbacks are in the template, no matter when they are called.
 ajs.render(
-`<% fetchData(function (err, msg) {
-   if (err) { %>
-     Error: <%= err.message %>
-   <% } else {
-    <%= msg %>
-   <% } %>
-<% }) %>`, {
+`<% fetchData((err, msg) => { -%>
+<%   if (err) { -%>
+Error: <%= err.message %>
+<%   } else { -%>
+<%= msg %>
+<%   } -%>
+<% }) -%>`, {
     locals: {
         fetchData: cb => setTimeout(
             () => cb(null, "Hey there!")
@@ -37,3 +39,17 @@ ajs.render(
     // =>
     // Hey there!
 });
+
+// Promises and `await` are supported too. The result can be awaited.
+(async () => {
+    const html = await ajs.render(
+`<% const user = await getUser() -%>
+<h1>Hello, <%= user.name %>!</h1>`, {
+        locals: {
+            getUser: async () => ({ name: "Alice" })
+        }
+    });
+
+    console.log(html);
+    // => <h1>Hello, Alice!</h1>
+})();

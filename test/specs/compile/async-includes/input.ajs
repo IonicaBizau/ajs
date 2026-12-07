@@ -1,0 +1,5 @@
+<h1><%= title %></h1>
+<% getPosts((err, posts) => { -%>
+<%   posts.forEach(post => include("partials/post", { post })) -%>
+<% }) -%>
+<% include("partials/footer", { year: 2026 }) -%>
